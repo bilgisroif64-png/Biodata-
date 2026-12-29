@@ -1,0 +1,144 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Class untuk merepresentasikan Produk
+class Produk {
+    int id;
+    String nama;
+    double harga;
+
+    public Produk(int id, String nama, double harga) {
+        this.id = id;
+        this.nama = nama;
+        this.harga = harga;
+    }
+}
+
+// Class untuk item di dalam keranjang
+class ItemKeranjang {
+    Produk produk;
+    int jumlah;
+
+    public ItemKeranjang(Produk produk, int jumlah) {
+        this.produk = produk;
+        this.jumlah = jumlah;
+    }
+
+    public double getSubtotal() {
+        return produk.harga * jumlah;
+    }
+}
+
+public class AplikasiBelanjaOnline {
+    static ArrayList<Produk> daftarProduk = new ArrayList<>();
+    static ArrayList<ItemKeranjang> keranjang = new ArrayList<>();
+    static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        // Inisialisasi data produk toko
+        daftarProduk.add(new Produk(1, "Kaos Polos", 75000));
+        daftarProduk.add(new Produk(2, "Celana Jeans", 250000));
+        daftarProduk.add(new Produk(3, "Sepatu Sneakers", 450000));
+        daftarProduk.add(new Produk(4, "Topi Baseball", 50000));
+
+        boolean berjalan = true;
+
+        while (berjalan) {
+            System.out.println("\n=== TOKO ONLINE SEDERHANA ===");
+            System.out.println("1. Lihat Daftar Produk");
+            System.out.println("2. Tambah Produk ke Keranjang");
+            System.out.println("3. Lihat Keranjang & Checkout");
+            System.out.println("4. Keluar");
+            System.out.print("Pilih menu (1-4): ");
+            
+            int pilihan = scanner.nextInt();
+
+            switch (pilihan) {
+                case 1:
+                    tampilkanProduk();
+                    break;
+                case 2:
+                    tambahKeKeranjang();
+                    break;
+                case 3:
+                    checkout();
+                    break;
+                case 4:
+                    berjalan = false;
+                    System.out.println("Terima kasih telah berbelanja!");
+                    break;
+                default:
+                    System.out.println("Pilihan tidak valid.");
+            }
+        }
+    }
+
+    static void tampilkanProduk() {
+        System.out.println("\n--- DAFTAR PRODUK ---");
+        for (Produk p : daftarProduk) {
+            System.out.printf("%d. %-18s - Rp %,.0f\n", p.id, p.nama, p.harga);
+        }
+    }
+
+    static void tambahKeKeranjang() {
+        tampilkanProduk();
+        System.out.print("\nMasukkan ID produk yang ingin dibeli: ");
+        int idProduk = scanner.nextInt();
+
+        Produk produkDipilih = null;
+        for (Produk p : daftarProduk) {
+            if (p.id == idProduk) {
+                produkDipilih = p;
+                break;
+            }
+        }
+
+        if (produkDipilih == null) {
+            System.out.println("Produk tidak ditemukan!");
+            return;
+        }
+
+        System.out.print("Masukkan jumlah beli: ");
+        int jumlah = scanner.nextInt();
+
+        if (jumlah <= 0) {
+            System.out.println("Jumlah harus lebih dari 0.");
+            return;
+        }
+
+        keranjang.add(new ItemKeranjang(produkDipilih, jumlah));
+        System.out.println(produkDipilih.nama + " (x" + jumlah + ") berhasil ditambahkan ke keranjang.");
+    }
+
+    static void checkout() {
+        if (keranjang.isEmpty()) {
+            System.out.println("\nKeranjang belanja Anda masih kosong.");
+            return;
+        }
+
+        System.out.println("\n--- KERANJANG BELANJA ---");
+        double totalBayar = 0;
+        for (ItemKeranjang item : keranjang) {
+            double subtotal = item.getSubtotal();
+            totalBayar += subtotal;
+            System.out.printf("- %-15s x%d = Rp %,.0f\n", item.produk.nama, item.jumlah, subtotal);
+        }
+        System.out.printf("TOTAL PEMBAYARAN: Rp %,.0f\n", totalBayar);
+
+        System.out.print("\nLanjutkan ke pembayaran? (y/n): ");
+        String konfirmasi = scanner.next();
+
+        if (konfirmasi.equalsIgnoreCase("y")) {
+            System.out.print("Masukkan nominal uang Anda: Rp ");
+            double uangBayar = scanner.nextDouble();
+
+            if (uangBayar >= totalBayar) {
+                double kembalian = uangBayar - totalBayar;
+                System.out.printf("Pembayaran berhasil! Kembalian Anda: Rp %,.0f\n", kembalian);
+                keranjang.clear(); // Kosongkan keranjang setelah bayar
+            } else {
+                System.out.println("Uang tidak mencukupi. Transaksi dibatalkan.");
+            }
+        }
+    }
+}
